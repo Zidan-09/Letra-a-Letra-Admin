@@ -1,5 +1,5 @@
-const API_URL = "http://localhost:8080";
-const WS_URL = "ws://localhost:8080/ws/admin";
+const API_URL = "https://api.letraaletradev.qzz.io";
+const WS_URL = "wss://api.letraaletradev.qzz.io/ws/admin";
 
 type HttpResponse<T> = {
     success: boolean;

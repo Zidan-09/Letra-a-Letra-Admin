@@ -1,0 +1,16 @@
+
+services:
+  adminlal:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: adminlal
+    restart: unless-stopped
+    expose:
+      - "80"
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
