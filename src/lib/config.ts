@@ -1,5 +1,5 @@
-const API_URL = "https://api.letraaletradev.qzz.io";
-const WS_URL = "wss://api.letraaletradev.qzz.io/ws/admin";
+const API_URL = import.meta.env.VITE_API_URL;
+const WS_URL = import.meta.env.VITE_WS_URL;
 
 type HttpResponse<T> = {
     success: boolean;
