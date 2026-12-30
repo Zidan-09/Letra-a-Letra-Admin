@@ -223,9 +223,10 @@ export function formatResourceType(value: string | null | undefined): string {
     return resourceTypeLabels[value as AuditResourceType] ?? formatEnumValue(value);
 }
 
+import { formatDateTimeBR } from "../../../utils/date";
+
 export function formatDateTime(value: string): string {
-    const date = new Date(value);
-    return date.toLocaleDateString("pt-BR") + " - " + date.toLocaleTimeString("pt-BR");
+    return formatDateTimeBR(value);
 }
 
 export function hasJsonContent(value: AuditEventState): value is Record<string, unknown> {

@@ -14,66 +14,99 @@ import {
 } from "lucide-react";
 
 import styles from "./Sidebar.module.css";
+import { usePermissions } from "../../hooks/profile/usePermissions";
+import type { PermissionKey } from "../../contexts/profile/ProfileContext";
 
-const items = [
+/**
+ * Navigation items mapped to the permission keys delivered by the backend
+ * (`/admin/me`). An item is shown when the admin holds that key with the
+ * `VIEW` action — or, more precisely, when they hold the key at all, since
+ * some modules are reachable via CREATE/EDIT-only grants. Dashboard has no
+ * permission key and is always shown (landing page, no module data).
+ */
+const items: Array<{
+    label: string;
+    to: string;
+    icon: typeof LayoutDashboard;
+    permissionKey: PermissionKey | null;
+}> = [
     {
         label: "Dashboard",
         to: "/admin",
-        icon: LayoutDashboard
+        icon: LayoutDashboard,
+        permissionKey: null
     },
     {
         label: "Usuários",
         to: "/admin/users",
-        icon: Users
+        icon: Users,
+        permissionKey: "USER"
     },
     {
         label: "Transações",
         to: "/admin/transactions",
-        icon: ArrowRightLeft
+        icon: ArrowRightLeft,
+        permissionKey: "TRANSACTIONS"
     },
     {
         label: "Games",
         to: "/admin/games",
-        icon: Gamepad
+        icon: Gamepad,
+        permissionKey: "GAME"
     },
     {
         label: "Administradores",
         to: "/admin/admins",
-        icon: Shield
+        icon: Shield,
+        permissionKey: "ADMIN"
     },
     {
         label: "Itens",
         to: "/admin/items",
-        icon: Palette
+        icon: Palette,
+        permissionKey: "ITEMS"
     },
     {
         label: "Ofertas",
         to: "/admin/offers",
-        icon: Gift
+        icon: Gift,
+        permissionKey: "OFFERS"
     },
     {
         label: "Níveis",
         to: "/admin/levels",
-        icon: ChartColumn
+        icon: ChartColumn,
+        permissionKey: "LEVELS"
     },
     {
         label: "Logs",
         to: "/admin/logs",
-        icon: ScrollText
+        icon: ScrollText,
+        permissionKey: "LOGS"
     },
     {
         label: "Auditoria",
         to: "/admin/audit",
-        icon: History
+        icon: History,
+        permissionKey: "AUDIT"
     },
     {
         label: "Tickets",
         to: "/admin/tickets",
-        icon: Tickets
+        icon: Tickets,
+        permissionKey: "TICKET"
     }
 ];
 
 export function Sidebar() {
+    const { has } = usePermissions();
+
+    // Recomputed on every render from ProfileContext, so the menu updates
+    // immediately when the session/permissions change.
+    const visibleItems = items.filter(
+        (item) => item.permissionKey === null || has(item.permissionKey)
+    );
+
     return (
         <aside className={styles.container}>
             <div className={styles.logo}>
@@ -82,7 +115,7 @@ export function Sidebar() {
             </div>
 
             <nav className={styles.navigation}>
-                {items.map(({ label, to, icon: Icon }) => (
+                {visibleItems.map(({ label, to, icon: Icon }) => (
                     <NavLink
                         key={to}
                         to={to}

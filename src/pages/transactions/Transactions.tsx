@@ -17,6 +17,7 @@ export function TransactionsPage() {
 
     const [page, setPage] = useState<number>(0);
     const [totalPages, setTotalPages] = useState<number>(1);
+    const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
 
     const [rotating, setRotating] = useState(false);
 
@@ -24,14 +25,17 @@ export function TransactionsPage() {
         if (rotating) return;
 
         setRotating(true);
+        setStatus((prev) => (prev === "success" && transactions.length > 0 ? prev : "loading"));
 
         try {
             const data = await TransactionRequests.getTransactions(page, 8);
-    
+
             setTransactions(data.content);
             setTotalPages(data.totalPages);
+            setStatus("success");
 
         } catch (e) {
+            setStatus("error");
             notify.error("Erro ao carregar a lista de transações.");
         } finally {
             setTimeout(() => setRotating(false), 500);
@@ -131,6 +135,9 @@ export function TransactionsPage() {
 
             <main className={styles.content}>
                 <Table<Transaction>
+                    status={transactions.length === 0 ? status : "success"}
+                    refreshing={status === "loading" && transactions.length > 0}
+                    errorMessage="Erro ao carregar as transações."
                     data={transactions}
                     columns={columns}
                     renderActions={(item) => (

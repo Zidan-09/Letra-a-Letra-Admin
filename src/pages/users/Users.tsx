@@ -16,6 +16,7 @@ export function UsersPage() {
 
     const [page, setPage] = useState<number>(0);
     const [totalPages, setTotalPages] = useState<number>(1);
+    const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
 
     const [rotating, setRotating] = useState(false);
 
@@ -23,14 +24,17 @@ export function UsersPage() {
         if (rotating) return;
 
         setRotating(true);
+        setStatus((prev) => (prev === "success" && users.length > 0 ? prev : "loading"));
 
         try {
             const data = await UserRequests.getUsers(page, 8);
-    
+
             setUsers(data.content);
             setTotalPages(data.totalPages);
+            setStatus("success");
 
         } catch (e) {
+            setStatus("error");
             notify.error("Erro ao carregar a lista de usuários.");
         } finally {
             setTimeout(() => setRotating(false), 500);
@@ -114,6 +118,9 @@ export function UsersPage() {
 
             <main className={styles.content}>
                 <Table<User>
+                    status={users.length === 0 ? status : "success"}
+                    refreshing={status === "loading" && users.length > 0}
+                    errorMessage="Erro ao carregar os usuários."
                     data={users}
                     columns={columns}
                     renderActions={(item) => (

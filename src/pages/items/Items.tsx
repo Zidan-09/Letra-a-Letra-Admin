@@ -28,6 +28,7 @@ export function ItemsPage() {
 
   const [page, setPage] = useState<number>(0);
   const [totalPages, setTotalPages] = useState<number>(1);
+  const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
 
   const [kindFilter, setKindFilter] = useState<"ALL" | ItemKind>("ALL");
   const [categoryFilter, setCategoryFilter] = useState<"ALL" | ItemCategory>("ALL");
@@ -59,6 +60,7 @@ export function ItemsPage() {
     category: "ALL" | ItemCategory = categoryFilter,
     availability: AvailabilityFilter = availabilityFilter
   ) => {
+    setStatus((prev) => (prev === "success" && items.length > 0 ? prev : "loading"));
     try {
         const data = await ItemRequests.listDefinitions(nextPage, PAGE_SIZE, {
           ...(kind !== "ALL" ? { kind } : {}),
@@ -67,7 +69,9 @@ export function ItemsPage() {
         });
         setItems(data.content);
         setTotalPages(data.totalPages);
+        setStatus("success");
     } catch {
+      setStatus("error");
       notify.error("Erro ao carregar a lista de itens.");
     }
   };
@@ -217,6 +221,9 @@ export function ItemsPage() {
 
       <main className={styles.content}>
         <Table<ItemDefinition>
+          status={items.length === 0 ? status : "success"}
+          refreshing={status === "loading" && items.length > 0}
+          errorMessage="Erro ao carregar os itens."
           data={items}
           columns={columns}
           renderActions={(item) => (

@@ -17,6 +17,7 @@ export function LevelsPage() {
 
     const [page, setPage] = useState<number>(0);
     const [totalPages, setTotalPages] = useState<number>(1);
+    const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -33,14 +34,17 @@ export function LevelsPage() {
         
     }, [permissions]);
 
-    const fetchLevels = async () => {    
+    const fetchLevels = async () => {
+        setStatus((prev) => (prev === "success" && levels.length > 0 ? prev : "loading"));
         try {
           const data = await LevelsRequests.getLevels(page, 5);
-    
+
           setLevels(data.content);
           setTotalPages(data.totalPages);
+          setStatus("success");
 
         } catch (e) {
+          setStatus("error");
           notify.error("Erro ao carregar a lista de níveis.");
         }
     };
@@ -100,6 +104,9 @@ export function LevelsPage() {
 
             <main className={styles.content}>
                 <Table<Level>
+                    status={levels.length === 0 ? status : "success"}
+                    refreshing={status === "loading" && levels.length > 0}
+                    errorMessage="Erro ao carregar os níveis."
                     data={levels}
                     columns={columns}
                     renderActions={(item) => (

@@ -100,3 +100,42 @@
 .pageNumber {
   color: #fff;
 }
+
+.skeleton {
+  display: block;
+  height: 1em;
+  width: 60%;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(255, 255, 255, 0.05) 75%
+  );
+  background-size: 200% 100%;
+  animation: table-skeleton-pulse 1.4s ease infinite;
+}
+
+.skeletonWide {
+  width: 85%;
+}
+
+.refreshing {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+@keyframes table-skeleton-pulse {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

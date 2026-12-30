@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import type { FormEvent, ChangeEvent } from "react";
 import { useNotification } from "../../../../hooks/notification/useNotification";
+import { useModalDraft } from "../../../../hooks/useModalDraft";
 import {
   ItemRequests,
   EQUIPPABLE_CATEGORIES,
@@ -73,16 +74,24 @@ export function CreateItemPopup({ isOpen, onClose }: CreateItemPopupProps) {
     }
   };
 
+  // Draft survives accidental closes (overlay/Esc/×); only cleared after
+  // a successful submit. The selected File is also kept in component
+  // state while the popup stays mounted, but it is never serialized.
+  const { reset } = useModalDraft({
+    onReset: () => {
+      setName("");
+      setKind("EQUIPPABLE");
+      setCategory("AVATAR");
+      setEffectKind("PERCENTAGE_TIMED");
+      setEffectType("XP_BOOST_PCT");
+      setAsset(null);
+      setMagnitude("50");
+      setDurationMinutes("60");
+    },
+  });
+
   const handleClose = () => {
     onClose();
-    setName("");
-    setKind("EQUIPPABLE");
-    setCategory("AVATAR");
-    setEffectKind("PERCENTAGE_TIMED");
-    setEffectType("XP_BOOST_PCT");
-    setAsset(null);
-    setMagnitude("50");
-    setDurationMinutes("60");
   };
 
   const handleSubmit = async (event: FormEvent) => {
@@ -148,6 +157,7 @@ export function CreateItemPopup({ isOpen, onClose }: CreateItemPopupProps) {
 
       notify.success("Item cadastrado com sucesso!");
 
+      reset();
       handleClose();
     } catch (error) {
       notify.error(error instanceof Error ? error.message : "Erro ao cadastrar item.");
@@ -212,20 +222,6 @@ export function CreateItemPopup({ isOpen, onClose }: CreateItemPopupProps) {
                   <option key={value} value={value}>{value}</option>
                 ))}
               </select>
-            </div>
-
-            <div className={styles.inputgroup}>
-              <label htmlFor="item-context" className={styles.label}>Contexto</label>
-              <select
-                id="item-context"
-                className={styles.select}
-                value={context}
-                disabled
-                required
-              >
-                <option value={context}>{context}</option>
-              </select>
-              <span className={styles.hint}>Contexto definido pela categoria: AVATAR/BANNER/FRAME → PROFILE; EMOTE/BOARD/CELL → MATCH.</span>
             </div>
 
             <div className={styles.inputgroup}>

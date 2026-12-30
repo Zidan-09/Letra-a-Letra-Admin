@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { RewardEditor } from "../../../../components/RewardEditor/RewardEditor";
 import { useNotification } from "../../../../hooks/notification/useNotification";
+import { useModalDraft } from "../../../../hooks/useModalDraft";
 import { OfferRequests } from "../../lib/Offers";
 import type { RewardType } from "../../../../lib/shared";
 import styles from "./CreateOfferPopup.module.css";
@@ -35,13 +36,18 @@ export function CreateOfferPopup({
 
     const { notify } = useNotification();
 
-    useEffect(() => {
-        setTitle("");
-        setCoinType("REAL");
-        setPrice("0");
-        setExpiresIn(10);
-        setRewards([]);
-    }, [isOpen]);
+    // Draft (incl. rewards) survives accidental closes; cleared only on success.
+    const { reset } = useModalDraft({
+        onReset: () => {
+            setTitle("");
+            setCoinType("REAL");
+            setPrice("0");
+            setRepeatable(false);
+            setHasExpiration(true);
+            setExpiresIn(10);
+            setRewards([]);
+        }
+    });
 
     if (!isOpen) return null;
 
@@ -64,6 +70,7 @@ export function CreateOfferPopup({
 
             notify.success("Oferta cadastrada com sucesso!");
 
+            reset();
             onClose();
         } catch (err) {
             notify.error(err instanceof Error ? err.message : "Erro ao cadastrar oferta");

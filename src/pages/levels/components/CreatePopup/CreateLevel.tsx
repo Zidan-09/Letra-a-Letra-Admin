@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNotification } from "../../../../hooks/notification/useNotification";
+import { useModalDraft } from "../../../../hooks/useModalDraft";
 import { RewardEditor } from "../../../../components/RewardEditor/RewardEditor";
 import { LevelsRequests, type CreateRequest } from "../../lib/Levels";
 import styles from "./CreateLevel.module.css";
@@ -17,10 +18,13 @@ export function CreateLevelPopup({ isOpen, onClose }: CreateLevelPopupProps) {
 
     const { notify } = useNotification();
 
-    useEffect(() => {
-        setLevelValue(0);
-        setRewards([]);
-    }, [isOpen]);
+    // Draft (incl. rewards) survives accidental closes; cleared only on success.
+    const { reset } = useModalDraft({
+        onReset: () => {
+            setLevelValue(0);
+            setRewards([]);
+        }
+    });
 
     if (!isOpen) return null;
 
@@ -40,9 +44,7 @@ export function CreateLevelPopup({ isOpen, onClose }: CreateLevelPopupProps) {
 
             notify.success("Level cadastrado com sucesso!");
 
-            setLevelValue(0);
-            setRewards([]);
-
+            reset();
             onClose();
         } catch (err) {
             notify.error(err instanceof Error ? err.message : "Erro ao cadastrar Level");
