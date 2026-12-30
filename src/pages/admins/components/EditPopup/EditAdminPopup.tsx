@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNotification } from "../../../../hooks/notification/useNotification";
+import { useModalDraft } from "../../../../hooks/useModalDraft";
 import { AdminRequests, type Action, type Admin, type Key } from "../../lib/Admins";
 import styles from "./EditAdminPopup.module.css";
 
@@ -57,20 +58,43 @@ export function EditAdminPopup({
         );
     }
 
+    function toggleSuperAdmin() {
+        setIsSuperAdmin(prev => {
+            const next = !prev;
+            setPermissions(next ? createSuperAdminPermissions() : new Map());
+            return next;
+        });
+    }
+
+    // Per-record draft: reopening the same admin restores the values
+    // (username, e-mail, permission toggles, super-admin) typed before an
+    // accidental close; another admin always starts from their own record.
+    type AdminDraft = {
+        username: string;
+        email: string;
+        isSuperAdmin: boolean;
+        permissions: Map<Key, Set<Action>>;
+    };
+    const { snapshotFor, save, clear, untrack } = useModalDraft<AdminDraft>();
+
     useEffect(() => {
-        if (isSuperAdmin) {
-            setPermissions(createSuperAdminPermissions());
-        } else {
-            setPermissions(new Map());
+        if (!admin) {
+            untrack();
+            return;
         }
 
-    }, [isSuperAdmin]);
-
-    useEffect(() => {
-        if (!admin) return;
+        const draft = snapshotFor(admin.id);
+        if (draft) {
+            setUsername(draft.username);
+            setEmail(draft.email);
+            setIsSuperAdmin(draft.isSuperAdmin);
+            setPermissions(draft.permissions);
+            return;
+        }
 
         setUsername(admin.username);
         setEmail(admin.email);
+        setIsSuperAdmin(false);
 
         const map = new Map<Key, Set<Action>>();
 
@@ -83,6 +107,7 @@ export function EditAdminPopup({
 
         setPermissions(map);
 
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [admin]);
 
 
@@ -119,6 +144,9 @@ export function EditAdminPopup({
     const handleSubmit = async () => {
         if (loading) return;
 
+        // Snapshot so an accidental close restores these values.
+        save({ username, email, isSuperAdmin, permissions });
+
         setLoading(true);
 
         try {
@@ -139,9 +167,7 @@ export function EditAdminPopup({
 
             notify.success("Administrador atualizado com sucesso!");
 
-            setUsername("");
-            setEmail("");
-            setPermissions(new Map())
+            clear();
 
             onSuccess?.();
             onClose();  
@@ -251,7 +277,7 @@ export function EditAdminPopup({
                                     className={`${styles.permissionToggle} ${
                                         isSuperAdmin ? styles.enabled : styles.disabled
                                     }`}
-                                    onClick={() => setIsSuperAdmin(!isSuperAdmin)}
+                                    onClick={toggleSuperAdmin}
                                 >
                                     <span />
                                 </button>
@@ -338,7 +364,10 @@ export function EditAdminPopup({
 
                     <button
                         className={styles.cancelButton}
-                        onClick={onClose}
+                        onClick={() => {
+                            clear();
+                            onClose();
+                        }}
                     >
                         Cancelar
                     </button>

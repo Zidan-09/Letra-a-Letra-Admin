@@ -15,6 +15,7 @@ export function GamesPage() {
 
   const [page, setPage] = useState<number>(0);
   const [totalPages, setTotalPages] = useState<number>(1);
+  const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
 
   const [rotating, setRotating] = useState(false);
 
@@ -22,6 +23,7 @@ export function GamesPage() {
     if (rotating) return;
 
     setRotating(true);
+    setStatus((prev) => (prev === "success" && games.length > 0 ? prev : "loading"));
 
     try {
       const data = showAll
@@ -30,8 +32,10 @@ export function GamesPage() {
 
       setGames(data.content ?? []);
       setTotalPages(data.totalPages ?? 1);
-      
+      setStatus("success");
+
     } catch (e) {
+      setStatus("error");
       const message = e instanceof Error && e.message ? e.message : "Erro ao carregar a lista de partidas.";
       notify.error(message);
     } finally {
@@ -128,6 +132,9 @@ export function GamesPage() {
 
       <main className={styles.content}>
         <Table<Game>
+          status={games.length === 0 ? status : "success"}
+          refreshing={status === "loading" && games.length > 0}
+          errorMessage="Erro ao carregar as partidas."
           data={games}
           columns={columns}
           renderActions={(item) => (

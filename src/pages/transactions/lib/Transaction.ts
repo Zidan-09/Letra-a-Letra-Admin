@@ -27,7 +27,10 @@ export type Transaction = {
     referenceId: string;
     referenceType: string;
     referenceName: string
-    transactionDate: string
+    // OpenAPI: `format: date-time`. The backend may serialize Java
+    // LocalDateTime either as ISO-8601 text or as a numeric array
+    // ([year, month, day, hour, minute, second, nanos]) — see utils/date.
+    transactionDate: string | number[]
 }
 
 type FindBody = {

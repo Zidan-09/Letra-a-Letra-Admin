@@ -56,6 +56,7 @@ export function AuditPage() {
     const [totalElements, setTotalElements] = useState(0);
 
     const [loading, setLoading] = useState(false);
+    const [loadError, setLoadError] = useState(false);
     const [rotating, setRotating] = useState(false);
     const [refreshTick, setRefreshTick] = useState(0);
 
@@ -101,12 +102,14 @@ export function AuditPage() {
                 setEvents(data.content);
                 setTotalPages(data.totalPages);
                 setTotalElements(data.totalElements);
+                setLoadError(false);
 
                 if (data.content.length === 0 && page > 0 && data.totalPages > 0 && page >= data.totalPages) {
                     setPage(data.totalPages - 1);
                 }
             } catch {
                 if (!cancelled) {
+                    setLoadError(true);
                     notifyRef.current.error("Erro ao carregar os registros de auditoria.");
                 }
             } finally {
@@ -642,11 +645,11 @@ export function AuditPage() {
             )}
 
             <main className={styles.content}>
-                {loading && events.length === 0 ? (
-                    <div className={styles.loading}>Carregando eventos...</div>
-                ) : (
-                    <div className={`${styles.tableWrapper} ${loading ? styles.dimmed : ""}`}>
+                    <div className={styles.tableWrapper}>
                         <Table<AuditEvent>
+                            status={loading && events.length === 0 ? "loading" : loadError && events.length === 0 ? "error" : "success"}
+                            refreshing={loading && events.length > 0}
+                            errorMessage="Erro ao carregar os eventos de auditoria."
                             data={events}
                             columns={columns}
                             renderActions={(item) => (
@@ -663,7 +666,6 @@ export function AuditPage() {
                             prevPage={() => setPage((prev) => Math.max(0, prev - 1))}
                         />
                     </div>
-                )}
             </main>
         </div>
     </div>

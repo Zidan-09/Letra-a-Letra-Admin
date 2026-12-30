@@ -1,6 +1,6 @@
 import { createContext } from "react";
 
-type Key =
+export type PermissionKey =
 "USER" |
 "LOGS" |
 "ADMIN" |
@@ -12,16 +12,21 @@ type Key =
 "AUDIT" |
 "TICKET";
 
-type Action = 
-"VIEW" | 
-"CREATE" | 
-"EDIT" | 
-"DELETE" | 
+/** Backwards-compatible aliases used across the panel. */
+export type Key = PermissionKey;
+
+export type PermissionAction =
+"VIEW" |
+"CREATE" |
+"EDIT" |
+"DELETE" |
 "TOGGLE";
 
-type Permission = {
-    key: Key;
-    actions: Action[];
+export type Action = PermissionAction;
+
+export type Permission = {
+    key: PermissionKey;
+    actions: PermissionAction[];
 }
 
 export type Profile = {

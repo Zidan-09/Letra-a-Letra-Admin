@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import type { Transaction } from "../../lib/Transaction";
 import styles from "./TransactionDetailsModal.module.css";
 import { normalizeCoinType } from "../../../../utils/normalizeCoinType";
+import { formatDateTimeBR } from "../../../../utils/date";
 
 interface TransactionDetailsModalProps {
     isOpen: boolean;
@@ -31,7 +32,7 @@ export function TransactionDetailsModal({
 
     if (!isOpen || !transaction) return null;
 
-    const transactionDate = new Date(transaction.transactionDate);
+    const formattedTransactionDate = formatDateTimeBR(transaction.transactionDate);
 
     return (
         <div
@@ -128,7 +129,7 @@ export function TransactionDetailsModal({
                                         </span>
 
                                         <strong>
-                                            {transactionDate.toLocaleDateString("pt-BR") + " - " + transactionDate.toLocaleTimeString("pt-BR")}
+                                            {formattedTransactionDate}
                                         </strong>
                                     </div>
 

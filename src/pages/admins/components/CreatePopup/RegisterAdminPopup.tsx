@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNotification } from "../../../../hooks/notification/useNotification";
+import { useModalDraft } from "../../../../hooks/useModalDraft";
 import { AdminRequests } from "../../lib/Admins";
 import styles from "./RegisterAdminPopup.module.css";   
 
@@ -16,10 +17,14 @@ export function RegisterAdminPopup({ isOpen, onClose }: RegisterAdminPopupProps)
 
     const [loading, setLoading] = useState(false);
 
-    useEffect(() => {
-        setName("");
-        setEmail("");
-    }, [isOpen]);
+    // Draft survives accidental closes (overlay/Esc/×): fields are only
+    // cleared after a successful submit — see useModalDraft.
+    const { reset } = useModalDraft({
+        onReset: () => {
+            setName("");
+            setEmail("");
+        }
+    });
 
     if (!isOpen) return;
 
@@ -37,9 +42,7 @@ export function RegisterAdminPopup({ isOpen, onClose }: RegisterAdminPopupProps)
 
             notify.success("Administrador cadastrado com sucesso!");
 
-            setName("");
-            setEmail("");
-
+            reset();
             onClose();
         } catch (err) {
             notify.error("Erro ao cadastrar Administrador");

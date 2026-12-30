@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import type { FormEvent, ChangeEvent } from "react";
 import { useNotification } from "../../../../hooks/notification/useNotification";
+import { useModalDraft } from "../../../../hooks/useModalDraft";
 import {
   ItemRequests,
   EQUIPPABLE_CATEGORIES,
@@ -37,8 +38,33 @@ export function EditItemPopup({ isOpen, onClose, item, onSuccess }: EditItemPopu
     return item?.assetPath || null;
   }, [asset, item]);
 
+  type ItemDraft = {
+    name: string;
+    available: boolean;
+    category: ItemCategory;
+    effectType: PercentageTimedEffectType;
+    magnitude: string;
+    durationMinutes: string;
+  };
+
+  // Per-record draft: reopening the same item restores the values typed
+  // before an accidental close; a different item always starts fresh
+  // from its own record. Cleared after a successful save.
+  const { snapshotFor, save, clear, untrack } = useModalDraft<ItemDraft>();
+
   useEffect(() => {
     if (item && isOpen) {
+      const draft = snapshotFor(item.itemId);
+      if (draft) {
+        setName(draft.name);
+        setAvailable(draft.available);
+        setCategory(draft.category);
+        setEffectType(draft.effectType);
+        setMagnitude(draft.magnitude);
+        setDurationMinutes(draft.durationMinutes);
+        setAsset(null);
+        return;
+      }
       setName(item.name);
       setAvailable(item.available);
       setAsset(null);
@@ -54,6 +80,8 @@ export function EditItemPopup({ isOpen, onClose, item, onSuccess }: EditItemPopu
         }
       }
     }
+    if (!item) untrack();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item, isOpen]);
 
   if (!isOpen || !item) return null;
@@ -106,6 +134,9 @@ export function EditItemPopup({ isOpen, onClose, item, onSuccess }: EditItemPopu
       }
     }
 
+    // Snapshot current values so an accidental close restores them.
+    save({ name, available, category, effectType, magnitude, durationMinutes });
+
     if (!nameChanged && !availableChanged && !categoryChanged && !asset && !effectChanged) {
       notify.error("Nenhuma alteração para salvar.");
       return;
@@ -142,6 +173,7 @@ export function EditItemPopup({ isOpen, onClose, item, onSuccess }: EditItemPopu
 
       notify.success("Item atualizado com sucesso!");
 
+      clear();
       if (onSuccess) onSuccess();
       onClose();
     } catch (error) {

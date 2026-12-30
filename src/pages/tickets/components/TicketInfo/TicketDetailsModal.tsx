@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle, XCircle } from "lucide-react";
 
 import { useNotification } from "../../../../hooks/notification/useNotification";
+import { useModalDraft } from "../../../../hooks/useModalDraft";
 import { TicketRequests, formatCategory, formatStatus, formatDateTime, type Ticket, type ResolveTicketRequest } from "../../lib/Tickets";
 import styles from "./TicketDetailsModal.module.css";
 
@@ -22,6 +23,26 @@ export function TicketDetailsModal({
     const { notify } = useNotification();
     const [resolving, setResolving] = useState(false);
     const [resolutionNote, setResolutionNote] = useState("");
+
+    // Draft survives accidental closes; keyed by ticket so a note typed
+    // for one ticket never appears on another.
+    const { snapshotFor, save, clear, untrack } = useModalDraft<string>({
+        onReset: () => setResolutionNote("")
+    });
+
+    useEffect(() => {
+        if (!ticket) {
+            untrack();
+            return;
+        }
+        setResolutionNote(snapshotFor(ticket.ticketId) ?? "");
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [ticket]);
+
+    useEffect(() => {
+        if (ticket) save(resolutionNote);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [resolutionNote]);
 
     useEffect(() => {
         if (!ticket) return;
@@ -47,6 +68,8 @@ export function TicketDetailsModal({
             await TicketRequests.resolveTicket(ticket.ticketId, body);
 
             notify.success("Ticket resolvido com sucesso!");
+            clear();
+            setResolutionNote("");
             onTicketResolved();
             onClose();
         } catch (e) {

@@ -41,6 +41,7 @@ export function TicketsPage() {
     const [_totalElements, setTotalElements] = useState<number>(0);
 
     const [loading, setLoading] = useState(false);
+    const [loadError, setLoadError] = useState(false);
     const [rotating, setRotating] = useState(false);
     const [refreshTick, setRefreshTick] = useState(0);
 
@@ -64,11 +65,13 @@ export function TicketsPage() {
             setTickets(data.content);
             setTotalPages(data.totalPages);
             setTotalElements(data.totalElements);
+            setLoadError(false);
 
             if (data.content.length === 0 && page > 0 && data.totalPages > 0 && page >= data.totalPages) {
                 setPage(data.totalPages - 1);
             }
         } catch {
+            setLoadError(true);
             notifyRef.current.error("Erro ao carregar a lista de tickets.");
         } finally {
             setLoading(false);
@@ -276,11 +279,11 @@ export function TicketsPage() {
 
                 <div className={styles.contentArea}>
                     <div className={styles.content}>
-                        {loading && tickets.length === 0 ? (
-                            <div className={styles.loading}>Carregando tickets...</div>
-                        ) : (
-                            <div className={`${styles.tableWrapper} ${loading ? styles.dimmed : ""}`}>
+                            <div className={styles.tableWrapper}>
                                 <Table<Ticket>
+                                    status={loading && tickets.length === 0 ? "loading" : loadError && tickets.length === 0 ? "error" : "success"}
+                                    refreshing={loading && tickets.length > 0}
+                                    errorMessage="Erro ao carregar os tickets."
                                     data={tickets}
                                     columns={columns}
                                     renderActions={(item) => (
@@ -294,7 +297,6 @@ export function TicketsPage() {
                                     prevPage={() => setPage((prev) => Math.max(0, prev - 1))}
                                 />
                             </div>
-                        )}
                     </div>
                 </div>
             </div>

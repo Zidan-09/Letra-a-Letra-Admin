@@ -19,6 +19,7 @@ export function OffersPage() {
 
     const [page, setPage] = useState<number>(0);
     const [totalPages, setTotalPages] = useState<number>(1);
+    const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -46,15 +47,18 @@ export function OffersPage() {
         return () => clearInterval(interval);
     }, []);
 
-    const fetchOffers = async () => {    
+    const fetchOffers = async () => {
+        setStatus((prev) => (prev === "success" && offers.length > 0 ? prev : "loading"));
         try {
           const data = await OfferRequests.getOffers(page, 5);
-    
+
           setOffers(data.content);
           setTotalPages(data.totalPages);
+          setStatus("success");
 
         } catch (e) {
-          notify.error("Erro ao carregar a lista de níveis.");
+          setStatus("error");
+          notify.error("Erro ao carregar a lista de ofertas.");
         }
     };
 
@@ -164,6 +168,9 @@ export function OffersPage() {
 
             <main className={styles.content}>
                 <Table<Offer>
+                    status={offers.length === 0 ? status : "success"}
+                    refreshing={status === "loading" && offers.length > 0}
+                    errorMessage="Erro ao carregar as ofertas."
                     data={offers}
                     columns={columns}
                     renderActions={(item) => (

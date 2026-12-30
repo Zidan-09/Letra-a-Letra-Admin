@@ -18,6 +18,7 @@ export function AdminsPage() {
 
     const [page, setPage] = useState<number>(0);
     const [totalPages, setTotalPages] = useState<number>(1);
+    const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -36,14 +37,17 @@ export function AdminsPage() {
         
     }, [permissions]);
 
-    const fetchAdmins = async () => {    
+    const fetchAdmins = async () => {
+        setStatus((prev) => (prev === "success" && admins.length > 0 ? prev : "loading"));
         try {
             const data = await AdminRequests.getAdmins(page, 5);
-    
+
             setAdmins(data.content);
             setTotalPages(data.totalPages);
+            setStatus("success");
 
         } catch (e) {
+            setStatus("error");
             notify.error("Erro ao carregar a lista de administradores.");
         }
     };
@@ -113,6 +117,9 @@ export function AdminsPage() {
 
             <main className={styles.content}>
                 <Table<Admin>
+                    status={admins.length === 0 ? status : "success"}
+                    refreshing={status === "loading" && admins.length > 0}
+                    errorMessage="Erro ao carregar os administradores."
                     data={admins}
                     columns={columns}
                     renderActions={(item) => (

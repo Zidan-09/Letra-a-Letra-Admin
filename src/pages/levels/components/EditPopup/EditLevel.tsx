@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNotification } from "../../../../hooks/notification/useNotification";
+import { useModalDraft } from "../../../../hooks/useModalDraft";
 import { type Level, type CreateRequest, LevelsRequests } from "../../lib/Levels";
 import { RewardEditor } from "../../../../components/RewardEditor/RewardEditor";
 import { convertReward } from "../../../../lib/Rewards";
@@ -20,12 +21,28 @@ export function EditLevelPopup({ isOpen, level, onClose, onSuccess }: EditLevelP
 
     const { notify } = useNotification();
 
+    // Per-record draft (incl. rewards): reopening the same level restores
+    // values typed before an accidental close; another level starts fresh.
+    type LevelDraft = { levelValue: number; rewards: CreateRequest["rewards"] };
+    const { snapshotFor, save, clear, untrack } = useModalDraft<LevelDraft>();
+
     useEffect(() => {
-        if (!level) return;
+        if (!level) {
+            untrack();
+            return;
+        }
+
+        const draft = snapshotFor(level.levelId);
+        if (draft) {
+            setLevelValue(draft.levelValue);
+            setRewards(draft.rewards);
+            return;
+        }
 
         setLevelValue(level.value);
         setRewards(level.rewards.map(lr => convertReward(lr.reward)));
 
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [level]);
 
     if (!isOpen || !level) return;
@@ -34,6 +51,10 @@ export function EditLevelPopup({ isOpen, level, onClose, onSuccess }: EditLevelP
         e.preventDefault();
 
         if (loading) return;
+
+        // Snapshot so an accidental close restores these values.
+        save({ levelValue, rewards });
+
         setLoading(true);
 
         try {
@@ -46,8 +67,7 @@ export function EditLevelPopup({ isOpen, level, onClose, onSuccess }: EditLevelP
 
             notify.success("Level atualizado com sucesso!");
 
-            setLevelValue(0);
-            setRewards([]);
+            clear();
 
             if (onSuccess) onSuccess();
             onClose();

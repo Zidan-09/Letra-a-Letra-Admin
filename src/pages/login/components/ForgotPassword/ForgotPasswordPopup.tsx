@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNotification } from "../../../../hooks/notification/useNotification";
+import { useModalDraft } from "../../../../hooks/useModalDraft";
 import { LoginRequests } from "../../lib/Login";
 import styles from "./ForgotPasswordPopup.module.css";
 
@@ -18,6 +19,9 @@ export function ForgotPasswordPopup({
 
   const { notify } = useNotification();
 
+  // Draft survives accidental closes; cleared only after a successful send.
+  const { reset } = useModalDraft({ onReset: () => setEmail("") });
+
   if (!isOpen) return null;
 
   const handleSubmit = async () => {
@@ -31,6 +35,7 @@ export function ForgotPasswordPopup({
 
         notify.success("Email enviado com sucesso!");
 
+        reset();
         onClose();
 
     } catch {
@@ -66,7 +71,7 @@ export function ForgotPasswordPopup({
         </div>
 
         <div className={styles.actions}>
-          <button type="button" className={styles.cancel} onClick={onClose}>
+          <button type="button" className={styles.cancel} onClick={() => { reset(); onClose(); }}>
             Cancelar
           </button>
 

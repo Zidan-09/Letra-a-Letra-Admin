@@ -69,10 +69,12 @@ export function UserDetailsInfo({ user, onClose, onUserUpdated }: UserDetailsInf
 
     }, [activeTab]);
 
+    // NOTE: no per-field reset on (re)open — moderation/grant/wallet fields
+    // keep their values across accidental closes because this modal stays
+    // mounted. They are only cleared after a successful submit.
     useEffect(() => {
         if (!user) return;
         setActiveTab("info");
-        setBanReason("");
 
         const listener = (e: KeyboardEvent) => {
             if (e.key === "Escape") onClose();
@@ -113,6 +115,7 @@ export function UserDetailsInfo({ user, onClose, onUserUpdated }: UserDetailsInf
             });
 
             notify.success(`Usuário ${user.nickname} foi banido com sucesso!`);
+            setBanReason("");
             onUserUpdated?.();
             onClose();
         } catch {
@@ -144,6 +147,7 @@ export function UserDetailsInfo({ user, onClose, onUserUpdated }: UserDetailsInf
 
             notify.success(`${reward.rewardType.toLowerCase()} concedidas ao usuário com sucesso`);
 
+            setReward({ rewardType: "COIN", quantity: 1, rewardReference: "" });
             onUserUpdated?.();
             onClose();
         } catch (e) {
@@ -175,6 +179,7 @@ export function UserDetailsInfo({ user, onClose, onUserUpdated }: UserDetailsInf
 
             notify.success("Saldo removido com sucesso.");
 
+            setWallet({ type: "SOFT", amount: 1 });
             onUserUpdated?.();
             onClose();
         } catch {

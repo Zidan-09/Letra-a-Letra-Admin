@@ -82,10 +82,10 @@ export function formatStatus(status: TicketStatus): string {
     return labels[status] ?? status;
 }
 
-export function formatDateTime(value: string): string {
-    if (!value) return "-";
-    const date = new Date(value);
-    return date.toLocaleDateString("pt-BR") + " - " + date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+import { formatDateTimeBR } from "../../../utils/date";
+
+export function formatDateTime(value: string | null | undefined): string {
+    return formatDateTimeBR(value, "-");
 }
 
 export const TICKET_CATEGORY_OPTIONS: TicketCategory[] = ["BUG", "FEEDBACK", "SUGGESTION", "OTHER"];

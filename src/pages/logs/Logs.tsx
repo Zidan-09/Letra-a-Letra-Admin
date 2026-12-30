@@ -39,6 +39,7 @@ export function LogsPage() {
 
     const [loading, setLoading] = useState(false);
     const [loadingFile, setLoadingFile] = useState(false);
+    const [loadError, setLoadError] = useState(false);
     const [rotating, setRotating] = useState(false);
 
     function formatDate(dateString: string) {
@@ -89,6 +90,7 @@ export function LogsPage() {
         async function loadDirectory(current: Directory) {
 
         setLoading(true);
+        setLoadError(false);
 
         try {
 
@@ -252,6 +254,8 @@ export function LogsPage() {
 
             }
 
+        } catch {
+            setLoadError(true);
         } finally {
             setLoading(false);
         }
@@ -507,8 +511,22 @@ export function LogsPage() {
                         <div>
                         {loading ? (
 
-                            <div className={styles.loading}>
-                                Carregando...
+                            <div className={styles.grid} aria-hidden="true">
+                                {Array.from({ length: 6 }, (_, i) => (
+                                    <div key={i} className={`${styles.item} ${styles.skeletonItem}`}>
+                                        <span className={`${styles.skeleton} ${styles.skeletonIcon}`} />
+                                        <div className={styles.itemInfo}>
+                                            <span className={`${styles.skeleton} ${styles.skeletonLine}`} />
+                                            <span className={`${styles.skeleton} ${styles.skeletonShort}`} />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                        ) : loadError ? (
+
+                            <div className={styles.loading} role="alert">
+                                Erro ao carregar os logs.
                             </div>
 
                         ) : (

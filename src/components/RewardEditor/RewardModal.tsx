@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNotification } from "../../hooks/notification/useNotification";
+import { useModalDraft } from "../../hooks/useModalDraft";
 import { SearchBar } from "../Search/SearchBar";
 import { ItemRequests, type ItemDefinition } from "../../pages/items/lib/Item";
 import type { CreateReward } from "../../lib/Rewards";
@@ -29,13 +30,18 @@ export function RewardModal({
 
     const { notify } = useNotification();
 
-    useEffect(() => {
-        if (!open) {
+    // Draft survives accidental closes; cleared only after the reward is
+    // added (handleCreate) — Cancelar is the explicit discard path.
+    const { reset } = useModalDraft({
+        onReset: () => {
             setRewardType("COIN");
             setQuantity("1");
             setRewardReference("");
+            setSearch("");
+            setResults([]);
+            setSelectedItem(false);
         }
-    }, [open]);
+    });
 
     useEffect(() => {
 
@@ -68,6 +74,7 @@ export function RewardModal({
             rewardReference
         });
 
+        reset();
         onClose();
     };
 
@@ -228,7 +235,10 @@ export function RewardModal({
                     <button
                         type="button"
                         className={styles.cancelButton}
-                        onClick={onClose}
+                        onClick={() => {
+                            reset();
+                            onClose();
+                        }}
                     >
                         Cancelar
                     </button>
