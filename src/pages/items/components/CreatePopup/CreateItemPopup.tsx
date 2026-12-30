@@ -48,6 +48,24 @@ export function CreateItemPopup({ isOpen, onClose }: CreateItemPopupProps) {
     };
   }, [previewUrl]);
 
+  // Draft survives accidental closes (overlay/Esc/×); only cleared after
+  // a successful submit. The selected File is also kept in component
+  // state while the popup stays mounted, but it is never serialized.
+  // NOTE: this hook must stay above the `!isOpen` early return — hooks
+  // cannot be called conditionally (React error #310 otherwise).
+  const { reset } = useModalDraft({
+    onReset: () => {
+      setName("");
+      setKind("EQUIPPABLE");
+      setCategory("AVATAR");
+      setEffectKind("PERCENTAGE_TIMED");
+      setEffectType("XP_BOOST_PCT");
+      setAsset(null);
+      setMagnitude("50");
+      setDurationMinutes("60");
+    },
+  });
+
   if (!isOpen) return null;
 
   const equippable = kind === "EQUIPPABLE";
@@ -73,22 +91,6 @@ export function CreateItemPopup({ isOpen, onClose }: CreateItemPopupProps) {
       setAsset(e.target.files[0]);
     }
   };
-
-  // Draft survives accidental closes (overlay/Esc/×); only cleared after
-  // a successful submit. The selected File is also kept in component
-  // state while the popup stays mounted, but it is never serialized.
-  const { reset } = useModalDraft({
-    onReset: () => {
-      setName("");
-      setKind("EQUIPPABLE");
-      setCategory("AVATAR");
-      setEffectKind("PERCENTAGE_TIMED");
-      setEffectType("XP_BOOST_PCT");
-      setAsset(null);
-      setMagnitude("50");
-      setDurationMinutes("60");
-    },
-  });
 
   const handleClose = () => {
     onClose();
