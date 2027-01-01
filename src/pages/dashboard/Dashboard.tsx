@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useRealtime } from "../../hooks/websocket/useRealtime";
 import { formatBytes } from "../../utils/bytesFormatter";
+import { DashboardRequests } from "./lib/Dashboard";
 import styles from "./Dashboard.module.css";
 
 export function DashboardPage() {
@@ -13,6 +14,23 @@ export function DashboardPage() {
       consoleRef.current.scrollTop = consoleRef.current.scrollHeight;
     }
   }, [logs]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const info = await DashboardRequests.getInfo();
+        if (!cancelled) console.log(info);
+      } catch (err) {
+        if (!cancelled) console.error(err);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const ramPercent = system?.memory.usage ?? 0;
   const diskPercent = system?.storage.usage ?? 0;
