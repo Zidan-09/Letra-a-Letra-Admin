@@ -1,36 +1,20 @@
 import { useEffect, useRef } from "react";
 import { useRealtime } from "../../hooks/websocket/useRealtime";
+import { useServerInfo } from "../../hooks/server-info/useServerInfo";
 import { formatBytes } from "../../utils/bytesFormatter";
-import { DashboardRequests } from "./lib/Dashboard";
 import styles from "./Dashboard.module.css";
 
 export function DashboardPage() {
   const consoleRef = useRef<HTMLDivElement>(null);
 
   const { system, application, logs, connected } = useRealtime();
+  const { serverInfo } = useServerInfo();
 
   useEffect(() => {
     if (consoleRef.current) {
       consoleRef.current.scrollTop = consoleRef.current.scrollHeight;
     }
   }, [logs]);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    (async () => {
-      try {
-        const info = await DashboardRequests.getInfo();
-        if (!cancelled) console.log(info);
-      } catch (err) {
-        if (!cancelled) console.error(err);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const ramPercent = system?.memory.usage ?? 0;
   const diskPercent = system?.storage.usage ?? 0;
@@ -56,6 +40,9 @@ export function DashboardPage() {
               }`}
             >
               API: {system?.health || "Buscando..."}
+              {serverInfo?.version && (
+                <span className={styles.apiVersion}>(v{serverInfo.version})</span>
+              )}
             </span>
 
             <span

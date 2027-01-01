@@ -9,6 +9,7 @@ import { NotificationProvider } from "./hooks/notification/useNotification";
 import { RealtimeProvider } from "./contexts/websocket/RealtimeProvider";
 import { AuthProvider } from "./contexts/auth/AuthProvider";
 import { ProfileProvider } from "./contexts/profile/ProfileProvider";
+import { ServerInfoProvider } from "./contexts/server-info/ServerInfoProvider";
 
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
@@ -16,9 +17,11 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         <AuthProvider>
             <ProfileProvider>
                 <RealtimeProvider>
-                    <NotificationProvider>
-                        <RouterProvider router={router} />
-                    </NotificationProvider>
+                    <ServerInfoProvider>
+                        <NotificationProvider>
+                            <RouterProvider router={router} />
+                        </NotificationProvider>
+                    </ServerInfoProvider>
                 </RealtimeProvider>
             </ProfileProvider>
         </AuthProvider>
