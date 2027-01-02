@@ -83,6 +83,13 @@
   flex-direction: column;
 }
 
+.userNicknameRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .userNickname {
   color: #f8fafc;
   font-weight: 600;

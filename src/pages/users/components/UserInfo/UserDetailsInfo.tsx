@@ -7,6 +7,7 @@ import { RewardInput } from "../../../../components/RewardEditor/RewardInput";
 import { Table, type Column } from "../../../../components/Table/Table";
 import styles from "./UserDetailsInfo.module.css";
 import { useProfile } from "../../../../hooks/profile/useProfile";
+import { OnlineBadge } from "../../../../components/OnlineBadge/OnlineBadge";
 import type { CoinType } from "../../../offers/lib/Offers";
 
 interface UserDetailsInfoProps {
@@ -228,6 +229,7 @@ export function UserDetailsInfo({ user, onClose, onUserUpdated }: UserDetailsInf
                     <div>
                         <div className={styles.badgeGroup}>
                             <span className={styles.typeBadge}>USER</span>
+                            <OnlineBadge online={user.online} />
                             {isBanned && (
                                 <span className={styles.bannedBadge}>
                                     BANIDO ({formatBanType(user.banInfo.type)})

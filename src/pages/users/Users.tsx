@@ -4,6 +4,7 @@ import { Table, type Column } from "../../components/Table/Table";
 import { UserDetailsInfo } from "./components/UserInfo/UserDetailsInfo";
 import { UserRequests, type User } from "./lib/Users";
 import { SearchBar } from "../../components/Search/SearchBar";
+import { OnlineBadge } from "../../components/OnlineBadge/OnlineBadge";
 import { RotateCcw } from "lucide-react";
 import styles from "./Users.module.css";
 
@@ -52,7 +53,10 @@ export function UsersPage() {
             header: "ID / Nome do Usuário",
             render: (item) => (
                 <div className={styles.userInfo}>
-                    <strong className={styles.userNickname}>{item.nickname || "Nickname inválido"}</strong>
+                    <div className={styles.userNicknameRow}>
+                        <strong className={styles.userNickname}>{item.nickname || "Nickname inválido"}</strong>
+                        <OnlineBadge online={item.online} />
+                    </div>
                     <span className={styles.userId}>{item.userId}</span>
                 </div>
             ),

@@ -64,6 +64,7 @@ export type User = {
     userId: string;
     nickname: string;
     email: string;
+    online: boolean;
     banInfo: BanInfo;
     stats: UserStats;
     equipped: InventoryItem[];
